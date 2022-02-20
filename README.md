@@ -7,8 +7,7 @@ Mailjet Client following the gitlab.com/barcos.co/gocore aproach
 - list all tags -> `git tag -n`
 - delete tag `git tag -d tag_name`
 
-- `git tag vx.x.x` example `git tag v0.0.2`
-- `git push origin vx.x.x`
+- `git tag vx.x.x` example `V=v0.0.3 git tag $V && git push origin $V`
 - https://blog.golang.org/publishing-go-modules
 - https://blog.golang.org/v2-go-modules
 

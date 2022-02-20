@@ -13,10 +13,14 @@ type MailjetConfigs struct {
 }
 
 var mailjetConfigs *MailjetConfigs
+var mailjetSenderEmail string
+var mailjetSenderName string
 
 const (
-	MAILJET_API_KEY_ENV = "MAILJET_API_KEY"
-	MAILJET_SECRET_ENV  = "MAILJET_SECRET"
+	MAILJET_API_KEY_ENV      = "MAILJET_API_KEY"
+	MAILJET_SECRET_ENV       = "MAILJET_SECRET"
+	MAILJET_SENDER_EMAIL_ENV = "MAILJET_SENDER_EMAIL_ENV"
+	MAILJET_SENDER_NAME_ENV  = "MAILJET_SENDER_NAME_ENV"
 )
 
 func (s *MailjetConfigs) GetAPIKey() string {
@@ -40,10 +44,29 @@ func GetMailjetConfigs() MailjetConfigs {
 	return *mailjetConfigs
 }
 
+func GetMailjetSender() (string, string) {
+	email, name := readSender()
+
+	if mailjetSenderEmail == "" {
+		mailjetSenderEmail = email
+	}
+
+	if mailjetSenderName == "" {
+		mailjetSenderName = name
+	}
+	return mailjetSenderEmail, mailjetSenderName
+}
+
 func readSystemConfigs() MailjetConfigs {
 	apiKey := os.Getenv(MAILJET_API_KEY_ENV)
 	apiSecret := os.Getenv(MAILJET_SECRET_ENV)
 	return MailjetConfigs{apiKey: apiKey, apiSecret: apiSecret}
+}
+
+func readSender() (string, string) {
+	email := os.Getenv(MAILJET_SENDER_EMAIL_ENV)
+	name := os.Getenv(MAILJET_SENDER_NAME_ENV)
+	return email, name
 }
 
 func (s *MailjetConfigs) display() {

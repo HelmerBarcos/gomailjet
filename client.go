@@ -23,7 +23,12 @@ type MailjetClient struct {
 func NewMailjetClient() MailjetClient {
 	c := MailjetClient{}
 	c.configs = GetMailjetConfigs()
+	email, name := GetMailjetSender()
+
+	c.defaultSenderEmail = email
+	c.defaultSenderName = name
 	c.mailjetClient = mailjet.NewMailjetClient(c.configs.GetAPIKey(), c.configs.GetAPISecret())
+
 	return c
 }
 
@@ -71,7 +76,7 @@ func (client *MailjetClient) SendVerifyEmail(data interfaces.RegistrationData) (
 	if client.mailjetClient != nil {
 		res, err := client.mailjetClient.SendMailV31(client.getVerifyTemplate(data.Email, data.Name))
 		if err != nil {
-			logger.FLogInfof(log.Default().Writer(), prefix, err.Error())
+			logger.FLogInfof(log.Default().Writer(), prefix, "%s\n", err.Error())
 			someErr.SetInternalServerError(err)
 			return sent, someErr
 		}
