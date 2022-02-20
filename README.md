@@ -2,6 +2,16 @@
 
 Mailjet Client following the gitlab.com/barcos.co/gocore aproach
 
+# Tagging a Version
+
+- list all tags -> `git tag -n`
+- delete tag `git tag -d tag_name`
+
+- `git tag vx.x.x` example `git tag v0.0.2`
+- `git push origin vx.x.x`
+- https://blog.golang.org/publishing-go-modules
+- https://blog.golang.org/v2-go-modules
+
 ## Getting started
 
 To make it easy for you to get started with GitLab, here's a list of recommended next steps.

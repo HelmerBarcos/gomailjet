@@ -4,7 +4,7 @@ go 1.17
 
 require (
 	github.com/mailjet/mailjet-apiv3-go v0.0.0-20201009050126-c24bc15a9394
-	gitlab.com/barcos.co/gocore v0.0.2
+	gitlab.com/barcos.co/gocore v0.0.3
 	golang.org/x/text v0.3.7
 )
 
@@ -25,6 +25,5 @@ require (
 	golang.org/x/crypto v0.0.0-20220214200702-86341886e292 // indirect
 	golang.org/x/sys v0.0.0-20220209214540-3681064d5158 // indirect
 	google.golang.org/protobuf v1.27.1 // indirect
-	gopkg.in/go-playground/assert.v1 v1.2.1 // indirect
 	gopkg.in/yaml.v2 v2.4.0 // indirect
 )
