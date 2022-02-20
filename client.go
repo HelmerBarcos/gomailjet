@@ -56,22 +56,22 @@ func (c *MailjetClient) SetDefaultSenderName(name string) {
 	c.defaultSenderName = name
 }
 
-func (client *MailjetClient) SendEmail(email string) (bool, errors.HttpError) {
-	return false, errors.NewHttpError()
+func (client *MailjetClient) SendEmail(email string) (bool, errors.Error) {
+	return false, errors.NewError(nil)
 }
 
-func (client *MailjetClient) SendSMS(number string) (bool, errors.HttpError) {
-	return false, errors.NewHttpError()
+func (client *MailjetClient) SendSMS(number string) (bool, errors.Error) {
+	return false, errors.NewError(nil)
 }
 
-func (client *MailjetClient) SendIOSPushNotification(deviceId string) (bool, errors.HttpError) {
-	return false, errors.NewHttpError()
+func (client *MailjetClient) SendIOSPushNotification(deviceId string) (bool, errors.Error) {
+	return false, errors.NewError(nil)
 }
 
-func (client *MailjetClient) SendVerifyEmail(data interfaces.RegistrationData) (bool, errors.HttpError) {
+func (client *MailjetClient) SendVerifyEmail(data interfaces.RegistrationData) (bool, errors.Error) {
 
 	sent := false
-	someErr := errors.NewHttpError()
+	someErr := errors.NewError(nil)
 
 	if client.mailjetClient != nil {
 		res, err := client.mailjetClient.SendMailV31(client.getVerifyTemplate(data.Email, data.Name))
@@ -99,8 +99,8 @@ func (client *MailjetClient) SendVerifyEmail(data interfaces.RegistrationData) (
 	return sent, *someErr.SetNilError()
 }
 
-func (client *MailjetClient) SendResetPasswordEmail(email string) (bool, errors.HttpError) {
-	return false, errors.NewHttpError()
+func (client *MailjetClient) SendResetPasswordEmail(email string) (bool, errors.Error) {
+	return false, errors.NewError(nil)
 }
 
 func (client *MailjetClient) getVerifyTemplate(email string, verifyLink string) *mailjet.MessagesV31 {
