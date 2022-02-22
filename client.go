@@ -7,8 +7,8 @@ import (
 
 	"github.com/mailjet/mailjet-apiv3-go"
 	"gitlab.com/barcos.co/gocore/errors"
-	"gitlab.com/barcos.co/gocore/interfaces"
 	"gitlab.com/barcos.co/gocore/logger"
+	"gitlab.com/barcos.co/gocore/models/json"
 )
 
 var prefix = "MailjetClient Event"
@@ -68,13 +68,14 @@ func (client *MailjetClient) SendIOSPushNotification(deviceId string) (bool, err
 	return false, errors.NewError(nil)
 }
 
-func (client *MailjetClient) SendVerifyEmail(data interfaces.RegistrationData) (bool, errors.Error) {
+func (client *MailjetClient) SendVerifyEmail(data json.AuthRegisterMessagingPayload) (bool, errors.Error) {
 
 	sent := false
 	someErr := errors.NewError(nil)
 
 	if client.mailjetClient != nil {
-		res, err := client.mailjetClient.SendMailV31(client.getVerifyTemplate(data.Email, data.Name))
+
+		res, err := client.mailjetClient.SendMailV31(client.getVerifyTemplate(data.Email, data.FirstName))
 		if err != nil {
 			logger.FLogInfof(log.Default().Writer(), prefix, "%s\n", err.Error())
 			someErr.SetInternalServerError(err)
