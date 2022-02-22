@@ -75,7 +75,7 @@ func (client *MailjetClient) SendVerifyEmail(data json.AuthRegisterMessagingPayl
 
 	if client.mailjetClient != nil {
 
-		res, err := client.mailjetClient.SendMailV31(client.getVerifyTemplate(data.Email, data.FirstName))
+		res, err := client.mailjetClient.SendMailV31(client.getVerifyTemplate(data.Email, data.FirstName, data.LastName, data.VerificationLink))
 		if err != nil {
 			logger.FLogInfof(log.Default().Writer(), prefix, "%s\n", err.Error())
 			someErr.SetInternalServerError(err)
@@ -104,24 +104,24 @@ func (client *MailjetClient) SendResetPasswordEmail(email string) (bool, errors.
 	return false, errors.NewError(nil)
 }
 
-func (client *MailjetClient) getVerifyTemplate(email string, verifyLink string) *mailjet.MessagesV31 {
+func (client *MailjetClient) getVerifyTemplate(email string, name string, lastname string, verifyLink string) *mailjet.MessagesV31 {
 	messagesInfo := []mailjet.InfoMessagesV31{
 		{
 			From:     client.getFromField(),
-			To:       client.getToField(email, ""),
+			To:       client.getToField(email, name),
 			Subject:  "Welcome to the SOS Portal",
 			TextPart: "Please complete your registration",
-			HTMLPart: fmt.Sprintf("<h3>Dear user, welcome to the SOS Portal by Dataplan!</h3><br />May the shipping force be with you!<br />%s", verifyLink),
+			HTMLPart: fmt.Sprintf("<h3>Dear %s %s, welcome to the SOS Portal by Dataplan!</h3><br />May the shipping force be with you!<br />%s", name, lastname, verifyLink),
 		},
 	}
 	return &mailjet.MessagesV31{Info: messagesInfo}
 }
 
-func (client *MailjetClient) getPasswordResetTemplate(email string, resetPasswordLink string) *mailjet.MessagesV31 {
+func (client *MailjetClient) getPasswordResetTemplate(email string, name string, resetPasswordLink string) *mailjet.MessagesV31 {
 	messagesInfo := []mailjet.InfoMessagesV31{
 		{
 			From:     client.getFromField(),
-			To:       client.getToField(email, ""),
+			To:       client.getToField(email, name),
 			Subject:  "Reset your password",
 			TextPart: "Please complete the password reset",
 			HTMLPart: fmt.Sprintf("<h3>Dear user, you can change you password for the SOS Portal by clicking the following link!</h3><br />May the shipping force be with you!<br />%s", resetPasswordLink),
