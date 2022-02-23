@@ -97,7 +97,7 @@ func (client *MailjetClient) SendVerifyEmail(data json.AuthRegisterMessagingPayl
 
 	}
 
-	return sent, *someErr.SetNilError()
+	return sent, someErr.SetNilError()
 }
 
 func (client *MailjetClient) SendResetPasswordEmail(email string) (bool, errors.Error) {
