@@ -100,11 +100,39 @@ func (client *MailjetClient) SendVerifyEmail(data request.AuthRegisterMessagingP
 	return sent, someErr.SetNilError()
 }
 
-func (client *MailjetClient) SendResetPasswordEmail(email string) (bool, errors.Error) {
-	return false, errors.NewError(nil)
+func (client *MailjetClient) SendResetPasswordEmail(data request.AuthResetPasswordEmailMessagingPayload) (bool, errors.Error) {
+	sent := false
+	someErr := errors.NewError(nil)
+
+	if client.mailjetClient != nil {
+
+		res, err := client.mailjetClient.SendMailV31(client.getPasswordResetTemplate(data.Email, data.FirstName, data.LastName, data.VerificationLink))
+		if err != nil {
+			logger.FLogInfof(log.Default().Writer(), prefix, "%s\n", err.Error())
+			someErr.SetInternalServerError(err)
+			return sent, someErr
+		}
+
+		if res != nil && len(res.ResultsV31) > 0 {
+			for index := range res.ResultsV31 {
+				status := strings.TrimSpace(res.ResultsV31[index].Status)
+				if toArr := res.ResultsV31[index].To; len(toArr) > 0 && status == "success" {
+					for index2 := range toArr {
+						if toArr[index2].Email == data.Email {
+							sent = true
+						}
+					}
+				}
+			}
+		}
+
+	}
+
+	return sent, someErr.SetNilError()
 }
 
-func (client *MailjetClient) getVerifyTemplate(email string, name string, lastname string, verifyLink string) *mailjet.MessagesV31 {
+func (client *MailjetClient) getVerifyTemplate(
+	email string, name string, lastname string, verifyLink string) *mailjet.MessagesV31 {
 	messagesInfo := []mailjet.InfoMessagesV31{
 		{
 			From:     client.getFromField(),
@@ -117,14 +145,15 @@ func (client *MailjetClient) getVerifyTemplate(email string, name string, lastna
 	return &mailjet.MessagesV31{Info: messagesInfo}
 }
 
-func (client *MailjetClient) getPasswordResetTemplate(email string, name string, resetPasswordLink string) *mailjet.MessagesV31 {
+func (client *MailjetClient) getPasswordResetTemplate(
+	email string, name string, lastname string, resetPasswordLink string) *mailjet.MessagesV31 {
 	messagesInfo := []mailjet.InfoMessagesV31{
 		{
 			From:     client.getFromField(),
 			To:       client.getToField(email, name),
 			Subject:  "Reset your password",
 			TextPart: "Please complete the password reset",
-			HTMLPart: fmt.Sprintf("<h3>Dear user, you can change you password for the SOS Portal by clicking the following link!</h3><br />May the shipping force be with you!<br />%s", resetPasswordLink),
+			HTMLPart: fmt.Sprintf("<h3>Dear %s %s, you can change you password for the SOS Portal by clicking the following link!</h3><br />May the shipping force be with you!<br />%s", name, lastname, resetPasswordLink),
 		},
 	}
 	return &mailjet.MessagesV31{Info: messagesInfo}

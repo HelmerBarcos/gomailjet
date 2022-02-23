@@ -4,7 +4,7 @@ go 1.17
 
 require (
 	github.com/mailjet/mailjet-apiv3-go v0.0.0-20201009050126-c24bc15a9394
-	gitlab.com/barcos.co/gocore v0.0.29
+	gitlab.com/barcos.co/gocore v0.0.30
 	golang.org/x/text v0.3.7
 )
 
