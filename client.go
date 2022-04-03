@@ -12,6 +12,7 @@ import (
 )
 
 var prefix = "MailjetClient Event"
+var optSubject = "Link de Acceso"
 
 type MailjetClient struct {
 	configs            MailjetConfigs
@@ -100,6 +101,38 @@ func (client *MailjetClient) SendVerifyEmail(data request.AuthRegisterMessagingP
 	return sent, someErr.SetNilError()
 }
 
+func (client *MailjetClient) SendOTPEmail(data request.OTPAuthLoginMessagingPayload) (bool, errors.Error) {
+
+	sent := false
+	someErr := errors.NewError(nil)
+
+	if client.mailjetClient != nil {
+
+		res, err := client.mailjetClient.SendMailV31(client.getOTPTemplate(data.Email, data.FirstName, data.LastName, data.OTPLink))
+		if err != nil {
+			logger.FLogInfof(log.Default().Writer(), prefix, "%s\n", err.Error())
+			someErr.SetInternalServerError(err)
+			return sent, someErr
+		}
+
+		if res != nil && len(res.ResultsV31) > 0 {
+			for index := range res.ResultsV31 {
+				status := strings.TrimSpace(res.ResultsV31[index].Status)
+				if toArr := res.ResultsV31[index].To; len(toArr) > 0 && status == "success" {
+					for index2 := range toArr {
+						if toArr[index2].Email == data.Email {
+							sent = true
+						}
+					}
+				}
+			}
+		}
+
+	}
+
+	return sent, someErr.SetNilError()
+}
+
 func (client *MailjetClient) SendResetPasswordEmail(data request.AuthResetPasswordEmailMessagingPayload) (bool, errors.Error) {
 	sent := false
 	someErr := errors.NewError(nil)
@@ -131,6 +164,10 @@ func (client *MailjetClient) SendResetPasswordEmail(data request.AuthResetPasswo
 	return sent, someErr.SetNilError()
 }
 
+func (client *MailjetClient) SetOPTParams(subject string) {
+	optSubject = subject
+}
+
 func (client *MailjetClient) getVerifyTemplate(
 	email string, name string, lastname string, verifyLink string) *mailjet.MessagesV31 {
 	messagesInfo := []mailjet.InfoMessagesV31{
@@ -140,6 +177,19 @@ func (client *MailjetClient) getVerifyTemplate(
 			Subject:  "Welcome to the SOS Portal",
 			TextPart: "Please complete your registration",
 			HTMLPart: fmt.Sprintf("<h3>Dear %s %s, welcome to the SOS Portal by Dataplan!</h3><br />May the shipping force be with you!<br />%s", name, lastname, verifyLink),
+		},
+	}
+	return &mailjet.MessagesV31{Info: messagesInfo}
+}
+
+func (client *MailjetClient) getOTPTemplate(
+	email string, name string, lastname string, verifyLink string) *mailjet.MessagesV31 {
+	messagesInfo := []mailjet.InfoMessagesV31{
+		{
+			From:     client.getFromField(),
+			To:       client.getToField(email, name),
+			Subject:  optSubject,
+			HTMLPart: fmt.Sprintf("<h3>Hola %s %s! <br />Accede con el siguiente link a tu perfil de SCOBA SkinCare Center!</h3><br />%s", name, lastname, verifyLink),
 		},
 	}
 	return &mailjet.MessagesV31{Info: messagesInfo}
