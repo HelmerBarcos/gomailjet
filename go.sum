@@ -143,8 +143,8 @@ github.com/xdg-go/stringprep v1.0.2/go.mod h1:8F9zXuvzgwmyT5DUm4GUfZGDdT3W+LCvS6
 github.com/xdg/scram v0.0.0-20180814205039-7eeb5667e42c/go.mod h1:lB8K/P019DLNhemzwFU4jHLhdvlE6uDZjXFejJXr49I=
 github.com/xdg/stringprep v0.0.0-20180714160509-73f8eece6fdc/go.mod h1:Jhud4/sHMO4oL310DaZAKk9ZaJ08SJfe+sJh0HrGL1Y=
 github.com/youmark/pkcs8 v0.0.0-20181117223130-1be2e3e5546d/go.mod h1:rHwXgn7JulP+udvsHwJoVG1YGAP6VLg4y9I5dyZdqmA=
-gitlab.com/barcos.co/gocore v0.0.45 h1:ramZ7gWp/Hg5z6/iGdm2rKX7oM5OtYFFR0aynUBCfPQ=
-gitlab.com/barcos.co/gocore v0.0.45/go.mod h1:t4tftXIiteKS5vB3dWeml7L5ybEGo3ZFqvA93SNdkOU=
+gitlab.com/barcos.co/gocore v0.0.61 h1:JbD9F87b+9JhuD9b2JpSEIhp4DusSJwf++8QqlBkldw=
+gitlab.com/barcos.co/gocore v0.0.61/go.mod h1:t4tftXIiteKS5vB3dWeml7L5ybEGo3ZFqvA93SNdkOU=
 go.mongodb.org/mongo-driver v1.3.3/go.mod h1:MSWZXKOynuguX+JSvwP8i+58jYCXxbia8HS3gZBapIE=
 go.mongodb.org/mongo-driver v1.8.3/go.mod h1:0sQWfOeY63QTntERDJJ/0SuKK0T1uVSgKCuAROlKEPY=
 golang.org/x/crypto v0.0.0-20180904163835-0709b304e793/go.mod h1:6SG95UA2DQfeDnfUPMdvaQW0Q7yPrPDi9nlGo2tz2b4=
