@@ -156,8 +156,9 @@ func (client *MailjetClient) SendEmailWithTemplate(
 	if err != nil {
 		logger.FLogInfof(log.Default().Writer(), prefix, "%s\n", err.Error())
 		someErr.SetInternalServerError(err)
+	} else {
+		logger.FLogInfo(log.Default().Writer(), prefix, res.ResultsV31)
 	}
-
 	sent = analizeResponse(res, t.GetReciverEmail())
 	return sent, someErr.SetNilError()
 }
