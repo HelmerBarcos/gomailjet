@@ -1,6 +1,12 @@
 package mailjet
 
 import (
+	"log"
+
+	"github.com/mailjet/mailjet-apiv3-go"
+	"gitlab.com/barcos.co/gocore/errors"
+	"gitlab.com/barcos.co/gocore/interfaces"
+	"gitlab.com/barcos.co/gocore/logger"
 	"golang.org/x/text/language"
 )
 
@@ -11,6 +17,38 @@ type MailjetTemplateInfo struct {
 
 type MailjetTemplate struct {
 	Info []MailjetTemplateInfo
+}
+
+func (client *MailjetClient) SendEmailWithTemplate(
+	t interfaces.IMessagingServiceTemplate) (bool, errors.Error) {
+
+	var someErr errors.Error
+	sent := false
+
+	message := mailjet.InfoMessagesV31{
+		From: &mailjet.RecipientV31{
+			Email: t.GetSenderEmail(), Name: t.GetSenderName(),
+		},
+		To: &mailjet.RecipientsV31{
+			mailjet.RecipientV31{Email: t.GetReciverEmail(), Name: t.GetReciverName()},
+		},
+		TemplateID:       t.GetTemplateID(),
+		TemplateLanguage: true,
+		Subject:          t.GetSubject(),
+		Variables:        t.GetVariables(),
+	}
+	messagesInfo := []mailjet.InfoMessagesV31{}
+	messagesInfo = append(messagesInfo, message)
+	messages := mailjet.MessagesV31{Info: messagesInfo}
+	res, err := client.mailjetClient.SendMailV31(&messages)
+	if err != nil {
+		logger.FLogInfof(log.Default().Writer(), prefix, "%s\n", err.Error())
+		someErr.SetInternalServerError(err)
+	} else {
+		logger.FLogInfo(log.Default().Writer(), prefix, res.ResultsV31)
+	}
+	sent = analizeResponse(res, t.GetReciverEmail())
+	return sent, someErr.SetNilError()
 }
 
 var RegisterTemplate MailjetTemplate = MailjetTemplate{
@@ -54,43 +92,3 @@ func (t *MailjetTemplate) FindTemplateInfo(lan language.Tag) (bool, MailjetTempl
 
 	return true, info
 }
-
-// func GetRegisterTemplate(
-// 	fromEmail string, fromName string, registerData server.RegisterData,
-// 	info MailjetTemplateInfo) mailjet.MessagesV31 {
-// 	messageInfo := mailjet.InfoMessagesV31{
-// 		From:             &mailjet.RecipientV31{Email: fromEmail, Name: fromName},
-// 		To:               &mailjet.RecipientsV31{mailjet.RecipientV31{Email: registerData.EmailAddress}},
-// 		TemplateID:       info.TemplateID,
-// 		TemplateLanguage: true,
-// 		Variables: map[string]interface{}{
-// 			"name":              registerData.FirstName,
-// 			"appName":           registerData.AppName,
-// 			"confirmation_link": registerData.ConfirmationLink,
-// 		},
-// 	}
-// 	return mailjet.MessagesV31{Info: []mailjet.InfoMessagesV31{messageInfo}}
-// }
-
-// func (t * MailjetTemplate) GetNewTemplate() MailjetTemplate {
-// 	messagesInfo := []mailjet.InfoMessagesV31{
-// 		mailjet.InfoMessagesV31{
-// 			From: &mailjet.RecipientV31{
-// 				Email: "admin@barcos.co",
-// 				Name:  "Admin",
-// 			},
-// 			To: &mailjet.RecipientsV31{
-// 				mailjet.RecipientV31{
-// 					Email: "helmer@barcos.co",
-// 					Name:  "Helmer Luis",
-// 				},
-// 			},
-// 			Subject:  "Greetings from Mailjet.",
-// 			TextPart: "My first Mailjet email",
-// 			HTMLPart: "<h3>Dear passenger 1, welcome to <a href='https://www.mailjet.com/'>Mailjet</a>!</h3><br />May the delivery force be with you!",
-// 			CustomID: "AppGettingStartedTest",
-// 		},
-// 	}
-// 	messages := mailjet.MessagesV31{Info: messagesInfo}
-
-// }
